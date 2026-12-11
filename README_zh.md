@@ -11,7 +11,7 @@
 
 👉 **[点击直接在线体验（GitHub Pages）](https://deepspx.github.io/config-sanitizer/)** *（所有检测与清洗均在浏览器本地内存完成，不上传任何数据）*
 
-![界面预览](./docs/demo.png)
+![界面预览](./docs/demo_zh.png)
 
 ---
 
