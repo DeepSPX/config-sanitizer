@@ -11,7 +11,6 @@
 
 👉 **[点击直接在线体验（GitHub Pages）](https://deepspx.github.io/config-sanitizer/)** *（所有检测与清洗均在浏览器本地内存完成，不上传任何数据）*
 
-<!-- 截图准备好后放到 docs/demo.png 即可自动展示；暂时没图可先删掉下面这行 -->
 ![界面预览](./docs/demo.png)
 
 ---
@@ -43,9 +42,34 @@
 ## 🚀 本地运行（Docker）
 
 ```bash
-git clone [https://github.com/DeepSPX/config-sanitizer.git](https://github.com/DeepSPX/config-sanitizer.git)
-cd config-sanitizer
-docker compose up -d --build
+docker run -d \
+  --name config-sanitizer \
+  --restart unless-stopped \
+  -p 127.0.0.1:8088:8080 \
+  --read-only \
+  --cap-drop=ALL \
+  --security-opt no-new-privileges:true \
+  --tmpfs /var/cache/nginx:rw,noexec,nosuid,size=16m \
+  --tmpfs /tmp:rw,noexec,nosuid,size=8m \
+  ghcr.io/deepspx/config-sanitizer:latest
+```
+或者用Compose文件
+```YAML
+services:
+  config-sanitizer:
+    image: ghcr.io/deepspx/config-sanitizer:latest
+    container_name: config-sanitizer
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8088:8080"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /var/cache/nginx:rw,noexec,nosuid,size=16m
+      - /tmp:rw,noexec,nosuid,size=8m
 ```
 
 ### 访问方式
