@@ -14,6 +14,10 @@ const rulesEl = document.getElementById('rules');
 const tooltipEl = document.getElementById('tooltip');
 const toastEl = document.getElementById('toast');
 const themeBtn = document.getElementById('theme-toggle');
+const aboutToggle = document.getElementById('about-toggle');
+const aboutModal = document.getElementById('about-modal');
+const aboutClose = document.getElementById('about-close');
+const aboutBackdrop = aboutModal.querySelector('.modal-backdrop');
 
 const enabled = {};
 for (const r of RULES) enabled[r.id] = r.default;
@@ -175,6 +179,10 @@ function applyTheme() {
   themeBtn.textContent = `主题：${base}${suffix}`;
 }
 
+// ---- 关于弹窗 ----
+function openAbout() { aboutModal.hidden = false; }
+function closeAbout() { aboutModal.hidden = true; }
+
 // ---- 初始化 ----
 let debounceTimer;
 
@@ -214,6 +222,14 @@ function init() {
     applyTheme();
   });
   mq.addEventListener('change', applyTheme);
+
+  // 关于弹窗开关
+  aboutToggle.addEventListener('click', openAbout);
+  aboutClose.addEventListener('click', closeAbout);
+  aboutBackdrop.addEventListener('click', closeAbout);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !aboutModal.hidden) closeAbout();
+  });
 
   viewEl.addEventListener('mouseover', (e) => {
     const badge = e.target.closest('.badge');

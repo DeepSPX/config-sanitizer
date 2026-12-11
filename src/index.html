@@ -9,7 +9,10 @@
 </head>
 <body>
   <header class="app-header">
-    <h1>配置文本异常字符检查器</h1>
+    <div class="app-title-wrap">
+      <h1>配置文本异常字符检查器</h1>
+      <button id="about-toggle" class="btn btn-icon" type="button" aria-label="关于本项目" title="关于本项目">?</button>
+    </div>
     <button id="theme-toggle" class="btn btn-ghost" type="button">主题</button>
   </header>
 
@@ -33,6 +36,33 @@
       <div id="view" class="code-view" aria-live="polite"></div>
     </section>
   </main>
+
+  <div id="about-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close-about></div>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="about-title">
+      <div class="modal-header">
+        <h2 id="about-title">关于本项目</h2>
+        <button id="about-close" class="btn btn-icon" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <section class="about-section">
+          <h3>项目简介</h3>
+          <p>一款纯本地运行的配置文本检查工具，可实时高亮并清除零宽字符、异常空白、全角标点等隐患。</p>
+        </section>
+        <section class="about-section">
+          <h3>版本更新</h3>
+          <ul class="version-list">
+            <li><span class="version-tag">v1.1</span><span class="version-desc">安全性加固</span></li>
+            <li><span class="version-tag">v1.0</span><span class="version-desc">初始版本</span></li>
+          </ul>
+        </section>
+        <section class="about-section">
+          <h3>作者与日期</h3>
+          <p class="author-line">作者：你的名字　　日期：YYYY-MM-DD</p>
+        </section>
+      </div>
+    </div>
+  </div>
 
   <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
   <div id="toast" class="toast" role="status" hidden></div>
