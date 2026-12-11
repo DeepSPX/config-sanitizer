@@ -5,16 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>配置文本异常字符检查器</title>
   <link rel="stylesheet" href="css/style.css">
-  <script>
-    // 提前应用主题，避免闪烁
-    (function () {
-      try {
-        var m = localStorage.getItem('cs-theme') || 'auto';
-        var dark = m === 'dark' || (m === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-      } catch (e) {}
-    })();
-  </script>
+  <script src="js/theme.js"></script>
 </head>
 <body>
   <header class="app-header">
