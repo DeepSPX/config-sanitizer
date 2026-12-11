@@ -1,35 +1,69 @@
-# 配置文本异常字符检查器
+[English](./README.md) | **简体中文**
 
-一个纯前端、完全离线的配置文本异常字符检查与清理工具，用于发现并清除 YAML / TOML / JSON 等配置文件中肉眼难以察觉的「毒字符」。
+# 配置文本异常字符检查器 (Config Sanitizer)
 
-## 特性
+[![在线体验](https://img.shields.io/badge/在线体验-GitHub%20Pages-2ea44f?logo=githubpages)](https://deepspx.github.io/config-sanitizer/)
+[![Docker](https://img.shields.io/badge/Docker-Nginx%20Alpine-2496ED?logo=docker&logoColor=white)](#本地运行docker)
+[![隐私安全](https://img.shields.io/badge/隐私安全-100%25%20纯前端离线-blue)](#安全加固说明)
+[![License](https://img.shields.io/github/license/DeepSPX/config-sanitizer)](./LICENSE)
 
-- 检测 6 类异常字符：零宽字符与 BOM、非常规空白符、制表符 Tab、全角标点与弯引号、不可见控制字符、混合换行符。
-- 右侧实时高亮视图 + 行号，鼠标悬停显示字符名称、Unicode 码点与危害说明。
-- 可勾选清洗规则，一键清除修复、一键复制干净文本。
-- 深色 / 浅色主题，自动跟随系统或手动切换。
-- 所有检测与清洗均在浏览器本地完成，不上传任何数据。
+一个纯前端、完全离线、面向自托管安全加固的配置文本异常字符检查与清理工具，用于发现并一键清除 YAML / TOML / JSON / CONF 等配置文件中肉眼难以察觉的「毒字符」。
 
-## 本地运行（Docker）
+👉 **[点击直接在线体验（GitHub Pages）](https://deepspx.github.io/config-sanitizer/)** *（所有检测与清洗均在浏览器本地内存完成，不上传任何数据）*
+
+<!-- 截图准备好后放到 docs/demo.png 即可自动展示；暂时没图可先删掉下面这行 -->
+![界面预览](./docs/demo.png)
+
+---
+
+## ✨ 核心特性
+
+- **精准检测 6 类隐形毒字符**：零宽字符与 BOM、非常规空白符、制表符 Tab、全角标点与弯引号、不可见控制字符、混合换行符。
+- **实时高亮视图与行号**：右侧同步高亮标出每处异常位置，鼠标悬停显示字符名称、Unicode 码点与危害说明。
+- **可定制一键清洗**：支持按需勾选或取消各类清洗规则，一键修复并一键复制干净文本。
+- **内置含毒测试样本**：点击「载入测试样本」即可一键验证各类隐形字符的检测与高亮效果。
+- **深色 / 浅色主题**：自动跟随系统外观，也支持手动切换。
+- **零后端隐私保障**：纯原生 HTML / CSS / JS，无外联请求，粘贴含密钥、Token 的生产配置也无泄露风险。
+
+---
+
+## 🔍 支持检测的异常字符清单
+
+| 异常类型 | 典型字符与 Unicode 码点 | 常见危害 |
+| :--- | :--- | :--- |
+| **零宽字符与 BOM** | `ZWSP` (`U+200B`)、`ZWNJ` (`U+200C`)、`ZWJ` (`U+200D`)、`BOM` (`U+FEFF`) | 肉眼完全不可见，导致配置键名失效或解析器静默报错。 |
+| **非常规空白符** | 不间断空格 `NBSP` (`U+00A0`)、全角空格 (`U+3000`) | 外观与普通空格一致，在 YAML / TOML 中直接破坏缩进语法。 |
+| **制表符 Tab** | 水平制表符 (`U+0009`) | YAML 规范明确禁止使用 Tab 作为缩进。 |
+| **全角标点与弯引号** | `：`、`、`、`“`、`”`、`‘`、`’` | 从网页、PDF 或聊天软件复制配置时极易混入，导致语法失败。 |
+| **不可见控制字符** | 非常规不可打印控制符 | 破坏程序解析逻辑或污染配置值。 |
+| **混合换行符** | `CRLF` (`\r\n`) 与 `LF` (`\n`) 混用 | 导致 Linux 配置文件、容器启动脚本执行异常。 |
+
+---
+
+## 🚀 本地运行（Docker）
 
 ```bash
+git clone [https://github.com/DeepSPX/config-sanitizer.git](https://github.com/DeepSPX/config-sanitizer.git)
+cd config-sanitizer
 docker compose up -d --build
 ```
 
-## 访问
+### 访问方式
 
-本服务默认仅监听宿主机回环地址 `127.0.0.1:8088`，不直接暴露公网。
+本服务默认仅监听宿主机回环地址 `127.0.0.1:8088`，不直接暴露公网：
 
-- 本地直接访问：http://127.0.0.1:8088
-- 公网访问：经由 Caddy 反代以 HTTPS 对外（见下）。
+- **本地直接访问**：`http://127.0.0.1:8088`
+- **公网 HTTPS 访问**：经由 Caddy 反代以 HTTPS 对外（见下）。
 
-## 与 Caddy 反代配合（HTTPS 对外）
+---
+
+## 🌐 与 Caddy 反代配合（HTTPS 对外）
 
 ### 方案 A：Caddy 运行在宿主机
 
-Caddyfile 示例：
+`Caddyfile` 示例：
 
-```
+```caddy
 your.domain.com {
     encode gzip
     reverse_proxy 127.0.0.1:8088
@@ -38,27 +72,35 @@ your.domain.com {
 
 ### 方案 B：Caddy 与本服务同处 Docker 网络
 
-若将 Caddy 也放入同一 compose 网络，可去掉本服务的 `ports` 暴露，让 Caddy 反代到容器内部地址：
+若将 Caddy 也放入同一 Compose 网络，可去掉本服务的 `ports` 暴露，让 Caddy 直接反代到容器内部地址：
 
-```
+```caddy
 your.domain.com {
     encode gzip
     reverse_proxy config-sanitizer:8080
 }
 ```
 
-## 安全加固说明
+---
 
-- **固定 nginx 版本 `1.30.9-alpine`**（stable，修复 2026 年多个 CVE，含 use-after-free 等）。
-- **非 root 运行**（`USER nginx`）+ **只读根文件系统** + **丢弃全部 capabilities** + `no-new-privileges`。
-- **关闭版本泄露**：`server_tokens off`。
-- **安全响应头**：CSP、X-Content-Type-Options、X-Frame-Options、Referrer-Policy、Permissions-Policy、Cross-Origin-Opener-Policy。
-- 仅暴露回环地址，公网流量统一由 Caddy 终结 TLS。
-- 应用层无后端、无外联请求，用户输入仅经 `textContent` 渲染，无 XSS 注入点。
+## 🛡️ 安全加固说明
 
-> 建议：定期执行 `docker compose build --pull` 拉取已打补丁的基础镜像；安全响应头也可在 Caddy 层再设置一份（纵深防御）。
+- **固定基础镜像版本**：锁定 `nginx:1.30.9-alpine`（stable，修复 2026 年多个 CVE，含 use-after-free 等）。
+- **最小权限容器运行**：非 root 运行（`USER nginx`）+ **只读根文件系统** + **丢弃全部 Linux capabilities** + `no-new-privileges`。
+- **关闭版本泄露**：开启 `server_tokens off`。
+- **完备安全响应头**：内置 `CSP`、`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy`、`Cross-Origin-Opener-Policy`。
+- **仅暴露回环地址**：公网流量统一由 Caddy 终结 TLS。
+- **无后端无外联**：应用层无后端、无外部脚本请求，用户输入仅经 `textContent` 渲染，无 XSS 注入点。
 
-## 说明
+> **运维建议**：定期执行 `docker compose build --pull` 拉取已打补丁的基础镜像；安全响应头也可在 Caddy 层再设置一份以实现纵深防御。
+
+---
+
+## 💡 使用说明
 
 - 点击「载入测试样本」可一键载入内置的含毒字符 YAML 样本。
-- 清洗规则默认全部勾选，可按需取消。
+- 清洗规则默认全部勾选，可在清理前按需取消勾选。
+
+## 📄 开源协议
+
+本项目基于 [MIT License](./LICENSE) 开源。
