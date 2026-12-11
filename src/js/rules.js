@@ -4,11 +4,11 @@
  */
 
 export const CATEGORY_META = {
-  'zero-width': { label: '零宽字符与 BOM', colorVar: '--hl-zero-width-fg', hint: '不可见的零宽字符，可能改变字符串内容、绕过过滤或导致键名/密码不一致。' },
-  'whitespace':  { label: '非常规空白符', colorVar: '--hl-whitespace-fg', hint: '视觉上像普通空格，但不是普通空格，可能破坏缩进或导致匹配失败。' },
-  'tab':         { label: '制表符 Tab', colorVar: '--hl-tab-fg', hint: 'YAML 等对缩进敏感的语言中，Tab 极易导致语法报错。' },
-  'fullwidth':   { label: '全角标点与弯引号', colorVar: '--hl-fullwidth-fg', hint: '全角标点与半角标点在代码/配置中含义不同，会引发解析错误或键名不匹配。' },
-  'control':     { label: '不可见控制字符', colorVar: '--hl-control-fg', hint: '可能干扰解析器、破坏语法结构或隐藏恶意内容。' },
+  'zero-width': { colorVar: '--hl-zero-width-fg' },
+  'whitespace': { colorVar: '--hl-whitespace-fg' },
+  'tab':        { colorVar: '--hl-tab-fg' },
+  'fullwidth':  { colorVar: '--hl-fullwidth-fg' },
+  'control':    { colorVar: '--hl-control-fg' },
 };
 
 export const LINE_ENDING_META = {
@@ -18,12 +18,12 @@ export const LINE_ENDING_META = {
 };
 
 export const RULES = [
-  { id: 'zero-width', label: '移除零宽字符与 BOM', hint: '删除所有零宽字符与 BOM。', default: true },
-  { id: 'whitespace',  label: '非常规空白转普通空格', hint: 'NBSP、全角空格等转为半角空格 U+0020。', default: true },
-  { id: 'tab',         label: 'Tab 转 2 个空格', hint: '制表符替换为两个半角空格。', default: true },
-  { id: 'fullwidth',   label: '全角标点/弯引号转半角', hint: '全角标点与弯引号转为对应半角字符。', default: true },
-  { id: 'control',     label: '移除不可见控制字符', hint: '删除除换行外的控制字符。', default: true },
-  { id: 'line-ending', label: '统一为 LF 换行', hint: 'CRLF 与孤立 CR 统一转为 LF。', default: true },
+  { id: 'zero-width', default: true },
+  { id: 'whitespace', default: true },
+  { id: 'tab', default: true },
+  { id: 'fullwidth', default: true },
+  { id: 'control', default: true },
+  { id: 'line-ending', default: true },
 ];
 
 const PUNCT_TO_HALF = {
@@ -46,78 +46,79 @@ export function toHalfwidth(cp) {
 const C0_NAMES = ['空字符 NULL', '标题开始 SOH', '正文开始 STX', '正文结束 ETX', '传输结束 EOT', '查询 ENQ', '确认 ACK', '响铃 BEL', '退格 BS', '水平制表符 TAB', '换行 LF', '垂直制表符 VT', '换页 FF', '回车 CR', '移出 SO', '移入 SI', '数据链路转义 DLE', '设备控制1 DC1', '设备控制2 DC2', '设备控制3 DC3', '设备控制4 DC4', '否认 NAK', '同步空闲 SYN', '块结束 ETB', '取消 CAN', '媒介结束 EM', '替换 SUB', '转义 ESC', '文件分隔符 FS', '组分隔符 GS', '记录分隔符 RS', '单元分隔符 US'];
 
 const WS = [
-  [0x00A0, '不间断空格 NO-BREAK SPACE (NBSP)'],
-  [0x3000, '全角空格 IDEOGRAPHIC SPACE'],
-  [0x1680, '欧甘文空格 OGHAM SPACE MARK'],
-  [0x2000, 'EN 空铅 EN QUAD'],
-  [0x2001, 'EM 空铅 EM QUAD'],
-  [0x2002, 'EN 空格 EN SPACE'],
-  [0x2003, 'EM 空格 EM SPACE'],
-  [0x2004, '三分之一 EM 空格 THREE-PER-EM SPACE'],
-  [0x2005, '四分之一 EM 空格 FOUR-PER-EM SPACE'],
-  [0x2006, '六分之一 EM 空格 SIX-PER-EM SPACE'],
-  [0x2007, '数字空格 FIGURE SPACE'],
-  [0x2008, '标点空格 PUNCTUATION SPACE'],
-  [0x2009, '细空格 THIN SPACE'],
-  [0x200A, '发丝空格 HAIR SPACE'],
-  [0x202F, '窄不间断空格 NARROW NO-BREAK SPACE'],
-  [0x205F, '中等数学空格 MEDIUM MATHEMATICAL SPACE'],
-  [0x2028, '行分隔符 LINE SEPARATOR'],
-  [0x2029, '段分隔符 PARAGRAPH SEPARATOR'],
+  [0x00A0, 'char.ws.00A0'],
+  [0x3000, 'char.ws.3000'],
+  [0x1680, 'char.ws.1680'],
+  [0x2000, 'char.ws.2000'],
+  [0x2001, 'char.ws.2001'],
+  [0x2002, 'char.ws.2002'],
+  [0x2003, 'char.ws.2003'],
+  [0x2004, 'char.ws.2004'],
+  [0x2005, 'char.ws.2005'],
+  [0x2006, 'char.ws.2006'],
+  [0x2007, 'char.ws.2007'],
+  [0x2008, 'char.ws.2008'],
+  [0x2009, 'char.ws.2009'],
+  [0x200A, 'char.ws.200A'],
+  [0x202F, 'char.ws.202F'],
+  [0x205F, 'char.ws.205F'],
+  [0x2028, 'char.ws.2028'],
+  [0x2029, 'char.ws.2029'],
 ];
 
 const PUNCT = [
-  [0x2018, '左单弯引号 ‘'], [0x2019, '右单弯引号 ’'], [0x201A, '低位单弯引号 ‚'],
-  [0x201C, '左双弯引号 “'], [0x201D, '右双弯引号 ”'], [0x201E, '低位双弯引号 „'],
-  [0x2010, '连字号 ‐'], [0x2011, '不换行连字号 ‑'], [0x2012, '数字连字号 ‒'],
-  [0x2013, '短破折号 – EN DASH'], [0x2014, '长破折号 — EM DASH'], [0x2015, '水平线 ―'],
-  [0x2026, '省略号 …'],
-  [0x3001, '中文顿号 、'], [0x3002, '中文句号 。'],
-  [0x3008, '左书名号 〈'], [0x3009, '右书名号 〉'],
-  [0x300A, '左双书名号 《'], [0x300B, '右双书名号 》'],
-  [0x300C, '左直角引号 「'], [0x300D, '右直角引号 」'],
-  [0x300E, '左双直角引号 『'], [0x300F, '右双直角引号 』'],
-  [0x3010, '左黑方括号 【'], [0x3011, '右黑方括号 】'],
-  [0x3014, '左龟甲括号 〔'], [0x3015, '右龟甲括号 〕'],
+  [0x2018, 'char.p.2018'], [0x2019, 'char.p.2019'], [0x201A, 'char.p.201A'],
+  [0x201C, 'char.p.201C'], [0x201D, 'char.p.201D'], [0x201E, 'char.p.201E'],
+  [0x2010, 'char.p.2010'], [0x2011, 'char.p.2011'], [0x2012, 'char.p.2012'],
+  [0x2013, 'char.p.2013'], [0x2014, 'char.p.2014'], [0x2015, 'char.p.2015'],
+  [0x2026, 'char.p.2026'],
+  [0x3001, 'char.p.3001'], [0x3002, 'char.p.3002'],
+  [0x3008, 'char.p.3008'], [0x3009, 'char.p.3009'],
+  [0x300A, 'char.p.300A'], [0x300B, 'char.p.300B'],
+  [0x300C, 'char.p.300C'], [0x300D, 'char.p.300D'],
+  [0x300E, 'char.p.300E'], [0x300F, 'char.p.300F'],
+  [0x3010, 'char.p.3010'], [0x3011, 'char.p.3011'],
+  [0x3014, 'char.p.3014'], [0x3015, 'char.p.3015'],
 ];
 
 const BIDI = [
-  [0x061C, '阿拉伯字母标记 ALM'],
-  [0x200E, '左至右标记 LRM'], [0x200F, '右至左标记 RLM'],
-  [0x202A, '左至右嵌入 LRE'], [0x202B, '右至左嵌入 RLE'], [0x202C, '弹出方向格式 PDF'],
-  [0x202D, '左至右覆盖 LRO'], [0x202E, '右至左覆盖 RLO'],
-  [0x2066, '左至右隔离 LRI'], [0x2067, '右至左隔离 RLI'],
-  [0x2068, '首方向隔离 FSI'], [0x2069, '弹出方向隔离 PDI'],
+  [0x061C, 'bidi.061C'],
+  [0x200E, 'bidi.200E'], [0x200F, 'bidi.200F'],
+  [0x202A, 'bidi.202A'], [0x202B, 'bidi.202B'], [0x202C, 'bidi.202C'],
+  [0x202D, 'bidi.202D'], [0x202E, 'bidi.202E'],
+  [0x2066, 'bidi.2066'], [0x2067, 'bidi.2067'],
+  [0x2068, 'bidi.2068'], [0x2069, 'bidi.2069'],
 ];
 
 const CHAR_TABLE = (() => {
   const t = new Map();
-  const add = (cp, category, name, display, hint) => t.set(cp, { category, name, display, hint });
+  const add = (cp, category, nameKey, display, nameArgs, hintKey) =>
+    t.set(cp, { category, nameKey, display, nameArgs, hintKey });
 
-  add(0x200B, 'zero-width', '零宽空格 ZERO WIDTH SPACE', '·', '可插入标识符或字符串中制造肉眼无法区分的差异，常用于绕过过滤或钓鱼。');
-  add(0x200C, 'zero-width', '零宽不连字符 ZERO WIDTH NON-JOINER', '·');
-  add(0x200D, 'zero-width', '零宽连字符 ZERO WIDTH JOINER', '·');
-  add(0x2060, 'zero-width', '词连接符 WORD JOINER', '·');
-  add(0x180E, 'zero-width', '蒙古文元音分隔符 MONGOLIAN VOWEL SEPARATOR', '·');
-  add(0xFEFF, 'zero-width', '零宽不换行空格 / BOM', '·', '文件开头为 BOM，中间为零宽不换行空格，可能被工具误处理或造成键名不一致。');
-  add(0x0009, 'tab', '制表符 Tab CHARACTER TABULATION', '⇥');
+  add(0x200B, 'zero-width', 'char.200B', '·', null, 'char.200B.hint');
+  add(0x200C, 'zero-width', 'char.200C', '·');
+  add(0x200D, 'zero-width', 'char.200D', '·');
+  add(0x2060, 'zero-width', 'char.2060', '·');
+  add(0x180E, 'zero-width', 'char.180E', '·');
+  add(0xFEFF, 'zero-width', 'char.FEFF', '·', null, 'char.FEFF.hint');
+  add(0x0009, 'tab', 'char.0009', '⇥');
 
-  for (const [cp, name] of WS) add(cp, 'whitespace', name, '␣');
-  for (const [cp, name] of PUNCT) add(cp, 'fullwidth', name);
+  for (const [cp, key] of WS) add(cp, 'whitespace', key, '␣');
+  for (const [cp, key] of PUNCT) add(cp, 'fullwidth', key);
+  for (const [cp, key] of BIDI) add(cp, 'control', key, '▪');
 
   for (let cp = 0xFF01; cp <= 0xFF5E; cp++) {
-    add(cp, 'fullwidth', `全角字符 ${String.fromCharCode(cp)}（半角 ${String.fromCharCode(cp - 0xFEE0)}）`);
+    add(cp, 'fullwidth', 'name.fullwidthAscii', null, [String.fromCharCode(cp), String.fromCharCode(cp - 0xFEE0)]);
   }
 
   for (let cp = 0x00; cp <= 0x1F; cp++) {
     if (cp === 0x09 || cp === 0x0A || cp === 0x0D) continue;
-    add(cp, 'control', `控制字符 ${C0_NAMES[cp]}`, String.fromCharCode(0x2400 + cp));
+    add(cp, 'control', 'c0.' + cp, String.fromCharCode(0x2400 + cp));
   }
-  add(0x7F, 'control', '删除符 DELETE', '␡');
+  add(0x7F, 'control', 'char.7F', '␡');
   for (let cp = 0x80; cp <= 0x9F; cp++) {
-    add(cp, 'control', `C1 控制字符 U+00${cp.toString(16).toUpperCase()}`, '▪');
+    add(cp, 'control', 'name.c1', '▪', [cp.toString(16).toUpperCase().padStart(4, '0')]);
   }
-  for (const [cp, name] of BIDI) add(cp, 'control', `双向控制字符 ${name}`, '▪');
 
   return t;
 })();
@@ -127,8 +128,9 @@ export function getCharInfo(cp) {
   if (!info) return null;
   return {
     category: info.category,
-    name: info.name,
-    hint: info.hint || CATEGORY_META[info.category].hint,
+    nameKey: info.nameKey,
+    nameArgs: info.nameArgs || null,
+    hintKey: info.hintKey || null,
     display: info.display,
   };
 }

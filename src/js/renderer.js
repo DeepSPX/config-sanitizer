@@ -2,6 +2,7 @@
  * 右侧高亮视图渲染：行号 + 逐字符着色 + 换行符标记。
  */
 import { LINE_ENDING_META } from './rules.js';
+import { t } from './i18n.js';
 
 const termLength = (term) => (term === 'crlf' ? 2 : term === 'lf' || term === 'cr' ? 1 : 0);
 
@@ -50,9 +51,9 @@ export function render(viewEl, result) {
       const span = document.createElement('span');
       span.className = 'badge line-ending ' + line.term;
       span.textContent = meta.display;
-      span.dataset.name = meta.name;
+      span.dataset.name = t('le.' + line.term);
       span.dataset.cp = meta.cp;
-      span.dataset.hint = meta.hint;
+      span.dataset.hint = t('le.' + line.term + '.hint');
       code.appendChild(span);
     }
 

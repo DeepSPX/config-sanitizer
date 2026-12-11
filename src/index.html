@@ -3,36 +3,49 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>配置文本异常字符检查器</title>
+  <title data-i18n="app.title">配置文本异常字符检查器</title>
   <link rel="stylesheet" href="css/style.css">
   <script src="js/theme.js"></script>
 </head>
 <body>
   <header class="app-header">
     <div class="app-title-wrap">
-      <h1>配置文本异常字符检查器</h1>
-      <button id="about-toggle" class="btn btn-icon" type="button" aria-label="关于本项目" title="关于本项目">?</button>
+      <h1 data-i18n="app.title">配置文本异常字符检查器</h1>
+      <button id="about-toggle" class="btn btn-icon" type="button" data-i18n-aria="about.button" data-i18n-title="about.button" aria-label="关于本项目" title="关于本项目">?</button>
     </div>
-    <button id="theme-toggle" class="btn btn-ghost" type="button">主题</button>
+    <div class="header-actions">
+      <div class="lang-switcher">
+        <button id="lang-toggle" class="btn btn-ghost" type="button" aria-haspopup="menu" aria-expanded="false" data-i18n-title="lang.title" title="切换语言">
+          <span aria-hidden="true">🌐</span>
+          <span id="lang-current">简体中文</span>
+        </button>
+        <ul id="lang-menu" class="lang-menu" role="menu" hidden>
+          <li><button type="button" role="menuitem" data-lang="zh-CN">简体中文</button></li>
+          <li><button type="button" role="menuitem" data-lang="zh-TW">繁體中文</button></li>
+          <li><button type="button" role="menuitem" data-lang="en">English</button></li>
+        </ul>
+      </div>
+      <button id="theme-toggle" class="btn btn-ghost" type="button" data-i18n-title="theme.label" title="主题">主题</button>
+    </div>
   </header>
 
   <section class="control-panel">
-    <div class="stats" id="stats" aria-label="异常统计摘要"></div>
-    <div class="rules" id="rules" aria-label="清洗规则"></div>
+    <div class="stats" id="stats" data-i18n-aria="stats.summary" aria-label="异常统计摘要"></div>
+    <div class="rules" id="rules" data-i18n-aria="stats.rules" aria-label="清洗规则"></div>
     <div class="actions">
-      <button id="btn-sample" class="btn" type="button">载入测试样本</button>
-      <button id="btn-clean" class="btn btn-primary" type="button">一键清除并修复</button>
-      <button id="btn-copy" class="btn" type="button">一键复制干净文本</button>
+      <button id="btn-sample" class="btn" type="button" data-i18n="btn.sample">载入测试样本</button>
+      <button id="btn-clean" class="btn btn-primary" type="button" data-i18n="btn.clean">一键清除并修复</button>
+      <button id="btn-copy" class="btn" type="button" data-i18n="btn.copy">一键复制干净文本</button>
     </div>
   </section>
 
   <main class="workspace">
     <section class="pane pane-input">
-      <h2 class="pane-title">原始文本（粘贴 / 编辑）</h2>
-      <textarea id="input" class="code-input" spellcheck="false" placeholder="在此粘贴配置文本，右侧将实时高亮异常字符…"></textarea>
+      <h2 class="pane-title" data-i18n="pane.input.title">原始文本（粘贴 / 编辑）</h2>
+      <textarea id="input" class="code-input" spellcheck="false" data-i18n-placeholder="input.placeholder" placeholder="在此粘贴配置文本，右侧将实时高亮异常字符…"></textarea>
     </section>
     <section class="pane pane-view">
-      <h2 class="pane-title">实时高亮检查视图（悬停查看详情）</h2>
+      <h2 class="pane-title" data-i18n="pane.view.title">实时高亮检查视图（悬停查看详情）</h2>
       <div id="view" class="code-view" aria-live="polite"></div>
     </section>
   </main>
@@ -41,24 +54,26 @@
     <div class="modal-backdrop" data-close-about></div>
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="about-title">
       <div class="modal-header">
-        <h2 id="about-title">关于本项目</h2>
-        <button id="about-close" class="btn btn-icon" type="button" aria-label="关闭">×</button>
+        <h2 id="about-title" data-i18n="about.title">关于本项目</h2>
+        <button id="about-close" class="btn btn-icon" type="button" data-i18n-aria="about.close" aria-label="关闭">×</button>
       </div>
       <div class="modal-body">
         <section class="about-section">
-          <h3>项目简介</h3>
-          <p>一款纯本地运行的配置文本检查工具，可实时高亮并清除零宽字符、异常空白、全角标点等隐患。</p>
+          <h3 data-i18n="about.intro.title">项目简介</h3>
+          <p data-i18n="about.intro.text">一款纯本地运行的配置文本检查工具，可实时高亮并清除零宽字符、异常空白、全角标点等隐患。</p>
         </section>
         <section class="about-section">
-          <h3>版本更新</h3>
+          <h3 data-i18n="about.version.title">版本更新</h3>
           <ul class="version-list">
-            <li><span class="version-tag">v1.1</span><span class="version-desc">安全性加固</span></li>
-            <li><span class="version-tag">v1.0</span><span class="version-desc">初始版本</span></li>
+            <li><span class="version-tag">v2.0</span><span class="version-desc" data-i18n="about.v2.0">提供3语言切换</span></li>
+            <li><span class="version-tag">v1.2</span><span class="version-desc" data-i18n="about.v1.2">新增关于按钮</span></li>
+            <li><span class="version-tag">v1.1</span><span class="version-desc" data-i18n="about.v1.1">安全性加固</span></li>
+            <li><span class="version-tag">v1.0</span><span class="version-desc" data-i18n="about.v1.0">初始版本</span></li>
           </ul>
         </section>
         <section class="about-section">
-          <h3>作者与日期</h3>
-          <p class="author-line">作者：你的名字　　日期：YYYY-MM-DD</p>
+          <h3 data-i18n="about.author.title">作者与日期</h3>
+          <p class="author-line"><span data-i18n="about.author">作者</span>：你的名字　　<span data-i18n="about.date">日期</span>：YYYY-MM-DD</p>
         </section>
       </div>
     </div>

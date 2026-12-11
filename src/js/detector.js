@@ -2,6 +2,7 @@
  * 文本扫描：将输入文本拆分为行，并输出异常字符「发现项」与统计信息。
  */
 import { getCharInfo } from './rules.js';
+import { t } from './i18n.js';
 
 // 按换行符拆分文本，返回 { lines, stats }
 export function splitLines(text) {
@@ -49,8 +50,9 @@ export function detect(text) {
     const info = getCharInfo(cp);
 
     if (info && Object.prototype.hasOwnProperty.call(summary, info.category)) {
-      let name = info.name;
-      if (cp === 0xFEFF && i === 0) name = '字节顺序标记 BOM (BYTE ORDER MARK)';
+      let name = info.nameArgs ? t(info.nameKey, ...info.nameArgs) : t(info.nameKey);
+      if (cp === 0xFEFF && i === 0) name = t('char.bom');
+      const hint = info.hintKey ? t(info.hintKey) : t('cat.' + info.category + '.hint');
 
       findings.push({
         index: i,
@@ -58,7 +60,7 @@ export function detect(text) {
         codePoint: cp,
         category: info.category,
         name,
-        hint: info.hint,
+        hint,
         display: info.display || String.fromCodePoint(cp),
       });
       summary[info.category]++;

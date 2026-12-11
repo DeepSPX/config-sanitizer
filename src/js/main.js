@@ -5,7 +5,8 @@ import { CATEGORY_META, RULES } from './rules.js';
 import { detect } from './detector.js';
 import { cleanText } from './cleaner.js';
 import { render } from './renderer.js';
-import { SAMPLE_TEXT } from './sample.js';
+import { getSampleText } from './sample.js';
+import { LANGUAGES, t, applyI18n, setLang, getLang } from './i18n.js';
 
 const inputEl = document.getElementById('input');
 const viewEl = document.getElementById('view');
@@ -18,12 +19,16 @@ const aboutToggle = document.getElementById('about-toggle');
 const aboutModal = document.getElementById('about-modal');
 const aboutClose = document.getElementById('about-close');
 const aboutBackdrop = aboutModal.querySelector('.modal-backdrop');
+const langToggle = document.getElementById('lang-toggle');
+const langMenu = document.getElementById('lang-menu');
+const langCurrent = document.getElementById('lang-current');
 
 const enabled = {};
 for (const r of RULES) enabled[r.id] = r.default;
 
 // ---- 规则复选框 ----
 function buildRules() {
+  rulesEl.replaceChildren();
   const frag = document.createDocumentFragment();
   for (const r of RULES) {
     const label = document.createElement('label');
@@ -31,12 +36,12 @@ function buildRules() {
 
     const cb = document.createElement('input');
     cb.type = 'checkbox';
-    cb.checked = r.default;
+    cb.checked = enabled[r.id];
     cb.addEventListener('change', () => { enabled[r.id] = cb.checked; });
 
     const span = document.createElement('span');
-    span.textContent = r.label;
-    span.title = r.hint;
+    span.textContent = t('rule.' + r.id);
+    span.title = t('rule.' + r.id + '.hint');
 
     label.append(cb, span);
     frag.appendChild(label);
@@ -72,22 +77,23 @@ function renderStats(summary, lineStats, mixed) {
   for (const [id, meta] of Object.entries(CATEGORY_META)) {
     const count = summary[id] || 0;
     total += count;
-    frag.appendChild(makeStat(meta.colorVar, meta.label, count));
+    frag.appendChild(makeStat(meta.colorVar, t('cat.' + id), count));
   }
 
   const leCount = lineStats.crlf + lineStats.lf + lineStats.cr;
   if (leCount > 0) {
+    const type = lineStats.crlf ? 'CRLF' : lineStats.lf ? 'LF' : 'CR';
     const label = mixed
-      ? `混合换行 CRLF×${lineStats.crlf} LF×${lineStats.lf} CR×${lineStats.cr}`
-      : `换行统一 (${lineStats.crlf ? 'CRLF' : lineStats.lf ? 'LF' : 'CR'}×${leCount})`;
-    frag.appendChild(makeStat('--hl-line-ending', label, mixed ? '⚠ 混用' : '✓', mixed ? 'stat-danger' : 'stat-ok'));
+      ? t('stats.mixed', lineStats.crlf, lineStats.lf, lineStats.cr)
+      : t('stats.unified', type, leCount);
+    frag.appendChild(makeStat('--hl-line-ending', label, mixed ? t('stats.warnMixed') : t('stats.ok'), mixed ? 'stat-danger' : 'stat-ok'));
     if (mixed) total += leCount;
   }
 
-  const t = document.createElement('span');
-  t.className = 'stat stat-total';
-  t.textContent = `共 ${total} 处异常`;
-  frag.appendChild(t);
+  const totalEl = document.createElement('span');
+  totalEl.className = 'stat stat-total';
+  totalEl.textContent = t('stats.total', total);
+  frag.appendChild(totalEl);
 
   statsEl.replaceChildren(frag);
 }
@@ -174,21 +180,53 @@ function applyTheme() {
   const dark = themeMode === 'dark' || (themeMode === 'auto' && mq.matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
 
-  const base = { auto: '跟随系统', light: '浅色', dark: '深色' }[themeMode];
-  const suffix = themeMode === 'auto' ? (dark ? '（当前深色）' : '（当前浅色）') : '';
-  themeBtn.textContent = `主题：${base}${suffix}`;
+  const base = { auto: t('theme.follow'), light: t('theme.light'), dark: t('theme.dark') }[themeMode];
+  const suffix = themeMode === 'auto' ? (dark ? t('theme.current.dark') : t('theme.current.light')) : '';
+  themeBtn.textContent = `${t('theme.label')}: ${base}${suffix ? ' (' + suffix + ')' : ''}`;
 }
 
 // ---- 关于弹窗 ----
 function openAbout() { aboutModal.hidden = false; }
 function closeAbout() { aboutModal.hidden = true; }
 
+// ---- 语言切换 ----
+function updateLangCurrent() {
+  const code = getLang();
+  document.documentElement.lang = code;
+  const lang = LANGUAGES.find((l) => l.code === code);
+  langCurrent.textContent = lang ? lang.label : code;
+  langMenu.querySelectorAll('button[data-lang]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.lang === code);
+  });
+}
+
+function changeLanguage(code) {
+  setLang(code);
+  applyI18n();
+  buildRules();
+  updateLangCurrent();
+  applyTheme();
+  update();
+}
+
+function openLangMenu() {
+  langMenu.hidden = false;
+  langToggle.setAttribute('aria-expanded', 'true');
+}
+
+function closeLangMenu() {
+  langMenu.hidden = true;
+  langToggle.setAttribute('aria-expanded', 'false');
+}
+
 // ---- 初始化 ----
 let debounceTimer;
 
 function init() {
+  applyI18n();
   buildRules();
   applyTheme();
+  updateLangCurrent();
 
   inputEl.addEventListener('input', () => {
     clearTimeout(debounceTimer);
@@ -196,24 +234,24 @@ function init() {
   });
 
   document.getElementById('btn-sample').addEventListener('click', () => {
-    inputEl.value = SAMPLE_TEXT;
+    inputEl.value = getSampleText();
     update();
   });
 
   document.getElementById('btn-clean').addEventListener('click', () => {
     const cleaned = cleanText(inputEl.value, enabled);
     if (cleaned === inputEl.value) {
-      showToast('未发现需要清理的异常字符');
+      showToast(t('toast.nothing'));
     } else {
       inputEl.value = cleaned;
       update();
-      showToast('已按勾选规则完成清洗');
+      showToast(t('toast.cleaned'));
     }
   });
 
   document.getElementById('btn-copy').addEventListener('click', async () => {
     const ok = await copyText(cleanText(inputEl.value, enabled));
-    showToast(ok ? '已复制干净文本' : '复制失败，请手动复制');
+    showToast(ok ? t('toast.copied') : t('toast.copyFail'));
   });
 
   themeBtn.addEventListener('click', () => {
@@ -222,6 +260,21 @@ function init() {
     applyTheme();
   });
   mq.addEventListener('change', applyTheme);
+
+  // 语言菜单开关
+  langToggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (langMenu.hidden) openLangMenu(); else closeLangMenu();
+  });
+  langMenu.querySelectorAll('button[data-lang]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      changeLanguage(btn.dataset.lang);
+      closeLangMenu();
+    });
+  });
+  document.addEventListener('click', (e) => {
+    if (!langMenu.hidden && !e.target.closest('.lang-switcher')) closeLangMenu();
+  });
 
   // 关于弹窗开关
   aboutToggle.addEventListener('click', openAbout);
@@ -239,7 +292,7 @@ function init() {
     if (e.target.closest('.badge')) hideTooltip();
   });
 
-  inputEl.value = SAMPLE_TEXT;
+  inputEl.value = getSampleText();
   update();
 }
 
