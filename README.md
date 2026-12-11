@@ -1,67 +1,95 @@
-[English](./README.md) | **简体中文**
+**English** | [简体中文](./README_zh.md)
 
-# 配置文本异常字符检查器 (Config Sanitizer)
+# Config Sanitizer
 
-[![在线体验](https://img.shields.io/badge/在线体验-GitHub%20Pages-2ea44f?logo=githubpages)](https://deepspx.github.io/config-sanitizer/)
-[![Docker](https://img.shields.io/badge/Docker-Nginx%20Alpine-2496ED?logo=docker&logoColor=white)](#本地运行docker)
-[![隐私安全](https://img.shields.io/badge/隐私安全-100%25%20纯前端离线-blue)](#安全加固说明)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-2ea44f?logo=githubpages)](https://deepspx.github.io/config-sanitizer/)
+[![Docker](https://img.shields.io/badge/Docker-Nginx%20Alpine-2496ED?logo=docker&logoColor=white)](#quick-start-docker)
+[![Privacy](https://img.shields.io/badge/Privacy-100%25%20Client--Side-blue)](#security-hardening)
 [![License](https://img.shields.io/github/license/DeepSPX/config-sanitizer)](./LICENSE)
 
-一个纯前端、完全离线、面向自托管安全加固的配置文本异常字符检查与清理工具，用于发现并一键清除 YAML / TOML / JSON / CONF 等配置文件中肉眼难以察觉的「毒字符」。
+**A lightweight, 100% client-side, self-hosted web tool to detect, highlight, and strip invisible "poison" characters from YAML, TOML, JSON, and CONF configuration files.**
 
-👉 **[点击直接在线体验（GitHub Pages）](https://deepspx.github.io/config-sanitizer/)** *（所有检测与清洗均在浏览器本地内存完成，不上传任何数据）*
+Ever spent an hour debugging a valid-looking `docker-compose.yml` or Nginx config only to find a hidden zero-width space, a non-breaking space (`NBSP`), or a curly quote copied from a blog or chat app? **Config Sanitizer** catches them instantly and cleans them in one click—with zero data ever leaving your browser.
 
-<!-- 截图准备好后放到 docs/demo.png 即可自动展示；暂时没图可先删掉下面这行 -->
-![界面预览](./docs/demo.png)
+👉 **[Try the Live Demo Now](https://deepspx.github.io/config-sanitizer/)** *(Runs completely offline in your browser)*
 
----
-
-## ✨ 核心特性
-
-- **精准检测 6 类隐形毒字符**：零宽字符与 BOM、非常规空白符、制表符 Tab、全角标点与弯引号、不可见控制字符、混合换行符。
-- **实时高亮视图与行号**：右侧同步高亮标出每处异常位置，鼠标悬停显示字符名称、Unicode 码点与危害说明。
-- **可定制一键清洗**：支持按需勾选或取消各类清洗规则，一键修复并一键复制干净文本。
-- **内置含毒测试样本**：点击「载入测试样本」即可一键验证各类隐形字符的检测与高亮效果。
-- **深色 / 浅色主题**：自动跟随系统外观，也支持手动切换。
-- **零后端隐私保障**：纯原生 HTML / CSS / JS，无外联请求，粘贴含密钥、Token 的生产配置也无泄露风险。
+![Config Sanitizer Preview](./docs/demo.png)
 
 ---
 
-## 🔍 支持检测的异常字符清单
+## ✨ Key Features
 
-| 异常类型 | 典型字符与 Unicode 码点 | 常见危害 |
+- **Detects 6 Categories of Hidden Traps**: Catches zero-width characters & BOM, non-standard whitespace, Tabs, full-width punctuation & smart quotes, invisible control characters, and mixed line endings (`CRLF`/`LF`).
+- **Real-Time Side-by-Side Highlighting**: Displays line numbers and high-contrast visual badges for every offending character; hover over any highlight to inspect its official name, Unicode code point, and exact risk.
+- **Granular One-Click Sanitization**: Toggle individual cleanup rules on or off, strip all selected issues in one click, and copy the clean output immediately.
+- **Built-In Poison Sample**: Click **Load Sample** to test the detector instantly with a pre-made YAML snippet containing multiple hidden character traps.
+- **Adaptive Dark / Light Theme**: Automatically follows system preferences or switches manually.
+- **Zero-Trust Privacy**: Pure vanilla HTML/CSS/JS with no backend and no external requests. Safe for pasting sensitive configs containing secrets or tokens.
+
+---
+
+## 🔍 Detected Character Categories
+
+| Category | Examples & Unicode Code Points | Why It Breaks Configs |
 | :--- | :--- | :--- |
-| **零宽字符与 BOM** | `ZWSP` (`U+200B`)、`ZWNJ` (`U+200C`)、`ZWJ` (`U+200D`)、`BOM` (`U+FEFF`) | 肉眼完全不可见，导致配置键名失效或解析器静默报错。 |
-| **非常规空白符** | 不间断空格 `NBSP` (`U+00A0`)、全角空格 (`U+3000`) | 外观与普通空格一致，在 YAML / TOML 中直接破坏缩进语法。 |
-| **制表符 Tab** | 水平制表符 (`U+0009`) | YAML 规范明确禁止使用 Tab 作为缩进。 |
-| **全角标点与弯引号** | `：`、`、`、`“`、`”`、`‘`、`’` | 从网页、PDF 或聊天软件复制配置时极易混入，导致语法失败。 |
-| **不可见控制字符** | 非常规不可打印控制符 | 破坏程序解析逻辑或污染配置值。 |
-| **混合换行符** | `CRLF` (`\r\n`) 与 `LF` (`\n`) 混用 | 导致 Linux 配置文件、容器启动脚本执行异常。 |
+| **Zero-Width & BOM** | `ZWSP` (`U+200B`), `ZWNJ` (`U+200C`), `ZWJ` (`U+200D`), `BOM` (`U+FEFF`) | Completely invisible; breaks YAML keys, parsers, and shell scripts silently. |
+| **Non-Standard Whitespace** | `NBSP` (`U+00A0`), Full-Width Space (`U+3000`) | Looks identical to normal spaces; causes fatal indentation errors in YAML/TOML. |
+| **Tab Characters** | Horizontal Tab (`U+0009`) | Explicitly forbidden for indentation in the YAML specification. |
+| **Full-Width & Smart Quotes** | `：` `，` `“` `”` `‘` `’` | Frequently introduced by rich-text editors, PDFs, or messaging apps; breaks syntax parsing. |
+| **Control Characters** | Non-printable ASCII / Unicode control codes | Corrupts parsers and unexpected string values. |
+| **Mixed Line Endings** | Mixed `CRLF` (`\r\n`) and `LF` (`\n`) | Breaks Linux configuration files, Docker entrypoints, and shell scripts. |
 
 ---
 
-## 🚀 本地运行（Docker）
+## 🚀 Quick Start (Docker)
+
+Clone the repository and spin up the hardened container in seconds:
 
 ```bash
-git clone [https://github.com/DeepSPX/config-sanitizer.git](https://github.com/DeepSPX/config-sanitizer.git)
-cd config-sanitizer
-docker compose up -d --build
+docker run -d \
+  --name config-sanitizer \
+  --restart unless-stopped \
+  -p 127.0.0.1:8088:8080 \
+  --read-only \
+  --cap-drop=ALL \
+  --security-opt no-new-privileges:true \
+  --tmpfs /var/cache/nginx:rw,noexec,nosuid,size=16m \
+  --tmpfs /tmp:rw,noexec,nosuid,size=8m \
+  ghcr.io/deepspx/config-sanitizer:latest
+```
+or
+```YAML
+services:
+  config-sanitizer:
+    image: ghcr.io/deepspx/config-sanitizer:latest
+    container_name: config-sanitizer
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8088:8080"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /var/cache/nginx:rw,noexec,nosuid,size=16m
+      - /tmp:rw,noexec,nosuid,size=8m
 ```
 
-### 访问方式
+### Local Access
 
-本服务默认仅监听宿主机回环地址 `127.0.0.1:8088`，不直接暴露公网：
+By default, the container binds **only to the host loopback interface (`127.0.0.1:8088`)** and is not exposed directly to the public internet:
 
-- **本地直接访问**：`http://127.0.0.1:8088`
-- **公网 HTTPS 访问**：经由 Caddy 反代以 HTTPS 对外（见下）。
+- **Local access**: `http://127.0.0.1:8088`
+- **Public HTTPS access**: Put it behind a reverse proxy such as Caddy (see below).
 
 ---
 
-## 🌐 与 Caddy 反代配合（HTTPS 对外）
+## 🌐 Reverse Proxy with Caddy (HTTPS)
 
-### 方案 A：Caddy 运行在宿主机
+### Option A: Caddy Running on the Host
 
-`Caddyfile` 示例：
+Add the following block to your `Caddyfile`:
 
 ```caddy
 your.domain.com {
@@ -70,9 +98,9 @@ your.domain.com {
 }
 ```
 
-### 方案 B：Caddy 与本服务同处 Docker 网络
+### Option B: Caddy in the Same Docker Network
 
-若将 Caddy 也放入同一 Compose 网络，可去掉本服务的 `ports` 暴露，让 Caddy 直接反代到容器内部地址：
+If Caddy shares the same Docker Compose network, remove the `ports` mapping from this service and proxy directly to the container's internal port:
 
 ```caddy
 your.domain.com {
@@ -83,24 +111,26 @@ your.domain.com {
 
 ---
 
-## 🛡️ 安全加固说明
+## 🛡️ Security Hardening
 
-- **固定基础镜像版本**：锁定 `nginx:1.30.9-alpine`（stable，修复 2026 年多个 CVE，含 use-after-free 等）。
-- **最小权限容器运行**：非 root 运行（`USER nginx`）+ **只读根文件系统** + **丢弃全部 Linux capabilities** + `no-new-privileges`。
-- **关闭版本泄露**：开启 `server_tokens off`。
-- **完备安全响应头**：内置 `CSP`、`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy`、`Cross-Origin-Opener-Policy`。
-- **仅暴露回环地址**：公网流量统一由 Caddy 终结 TLS。
-- **无后端无外联**：应用层无后端、无外部脚本请求，用户输入仅经 `textContent` 渲染，无 XSS 注入点。
+Built with a defense-in-depth mindset for homelabs and production self-hosting:
 
-> **运维建议**：定期执行 `docker compose build --pull` 拉取已打补丁的基础镜像；安全响应头也可在 Caddy 层再设置一份以实现纵深防御。
+- **Pinned Base Image**: Locked to `nginx:1.30.9-alpine` (stable, incorporating 2026 CVE patches including use-after-free fixes).
+- **Minimal Container Privileges**: Runs as non-root (`USER nginx`), enforces a **read-only root filesystem**, drops **all Linux capabilities**, and sets `no-new-privileges`.
+- **No Version Leakage**: `server_tokens off` enabled in Nginx.
+- **Strict Security Headers**: Ships with `CSP`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and `Cross-Origin-Opener-Policy`.
+- **Loopback-Only Binding**: Never directly exposes plain HTTP to public interfaces; TLS termination is delegated to Caddy.
+- **Zero Backend & XSS-Safe**: Pure static assets with zero outbound network calls; user input is rendered safely via `textContent` to eliminate XSS injection vectors.
+
+> **Maintenance Tip**: Periodically run `docker compose build --pull` to pull upstream security patches. You can also enforce security headers at the Caddy layer for defense in depth.
 
 ---
 
-## 💡 使用说明
+## 💡 Usage Notes
 
-- 点击「载入测试样本」可一键载入内置的含毒字符 YAML 样本。
-- 清洗规则默认全部勾选，可在清理前按需取消勾选。
+- Click **Load Sample** to populate the editor with a pre-built YAML test case loaded with hidden poison characters.
+- All sanitization rules are enabled by default and can be toggled individually before cleaning.
 
-## 📄 开源协议
+## 📄 License
 
-本项目基于 [MIT License](./LICENSE) 开源。
+This project is open source under the [MIT License](./LICENSE).
