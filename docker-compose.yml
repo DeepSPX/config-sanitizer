@@ -1,0 +1,7 @@
+services:
+  config-sanitizer:
+    build: .
+    container_name: config-sanitizer
+    ports:
+      - "8088:80"
+    restart: unless-stopped

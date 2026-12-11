@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>配置文本异常字符检查器</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    // 提前应用主题，避免闪烁
+    (function () {
+      try {
+        var m = localStorage.getItem('cs-theme') || 'auto';
+        var dark = m === 'dark' || (m === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="app-header">
+    <h1>配置文本异常字符检查器</h1>
+    <button id="theme-toggle" class="btn btn-ghost" type="button">主题</button>
+  </header>
+
+  <section class="control-panel">
+    <div class="stats" id="stats" aria-label="异常统计摘要"></div>
+    <div class="rules" id="rules" aria-label="清洗规则"></div>
+    <div class="actions">
+      <button id="btn-sample" class="btn" type="button">载入测试样本</button>
+      <button id="btn-clean" class="btn btn-primary" type="button">一键清除并修复</button>
+      <button id="btn-copy" class="btn" type="button">一键复制干净文本</button>
+    </div>
+  </section>
+
+  <main class="workspace">
+    <section class="pane pane-input">
+      <h2 class="pane-title">原始文本（粘贴 / 编辑）</h2>
+      <textarea id="input" class="code-input" spellcheck="false" placeholder="在此粘贴配置文本，右侧将实时高亮异常字符…"></textarea>
+    </section>
+    <section class="pane pane-view">
+      <h2 class="pane-title">实时高亮检查视图（悬停查看详情）</h2>
+      <div id="view" class="code-view" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
