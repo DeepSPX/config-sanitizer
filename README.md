@@ -1,19 +1,32 @@
 **English** | [简体中文](./README_zh.md)
 
 # Config Sanitizer
+### Find Hidden Characters That Break Your Config Files
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-2ea44f?logo=githubpages)](https://deepspx.github.io/config-sanitizer/)
 [![Docker](https://img.shields.io/badge/Docker-Nginx%20Alpine-2496ED?logo=docker&logoColor=white)](#quick-start-docker)
 [![Privacy](https://img.shields.io/badge/Privacy-100%25%20Client--Side-blue)](#security-hardening)
 [![License](https://img.shields.io/github/license/DeepSPX/config-sanitizer)](./LICENSE)
 
-**A lightweight, 100% client-side, self-hosted web tool to detect, highlight, and strip invisible "poison" characters from YAML, TOML, JSON, and CONF configuration files.**
+Ever copied a Docker Compose or Nginx config
+from a website, AI chatbot, or forum, only to
+find that it mysteriously refuses to work?
 
-Ever spent an hour debugging a valid-looking `docker-compose.yml` or Nginx config only to find a hidden zero-width space, a non-breaking space (`NBSP`), or a curly quote copied from a blog or chat app? **Config Sanitizer** catches them instantly and cleans them in one click—with zero data ever leaving your browser.
+The culprit might be invisible Unicode characters.
+
+Config Sanitizer detects, highlights, and removes
+zero-width spaces, NBSP, BOMs, bidirectional
+controls, unusual whitespace, and other hidden
+characters that can corrupt configuration text.
+
+- 100% client-side processing
+- No uploads, no backend, no external API
+- Docker self-hosting available
+- Supports YAML, JSON, TOML, and CONF text
 
 👉 **[Try the Live Demo Now](https://deepspx.github.io/config-sanitizer/)** *(Runs completely offline in your browser)*
 
-![Config Sanitizer Preview](./docs/demo.png)
+![Config Sanitizer Preview](./docs/demo.gif)
 
 ---
 
@@ -134,3 +147,6 @@ Built with a defense-in-depth mindset for homelabs and production self-hosting:
 ## 📄 License
 
 This project is open source under the [MIT License](./LICENSE).
+
+If Config Sanitizer saved you from a frustrating
+debugging session, consider giving this project a ⭐.

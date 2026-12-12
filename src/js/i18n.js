@@ -11,7 +11,46 @@ export const LANGUAGES = [
 const LANG_KEY = 'cs-lang';
 const SHORT = { 'zh-CN': 'zh', 'zh-TW': 'tw', 'en': 'en' };
 
-let currentLang = localStorage.getItem(LANG_KEY) || 'zh-CN';
+// 根据浏览器首选语言自动检测
+function detectBrowserLanguage() {
+  const language = (navigator.language || 'en')
+    .toLowerCase()
+    .replace(/_/g, '-');
+
+  // 非中文浏览器统一使用英文
+  if (!language.startsWith('zh')) {
+    return 'en';
+  }
+
+  // 繁体中文：台湾、香港、澳门，或明确标记为 Hant
+  if (
+    language.includes('hant') ||
+    /^zh-(tw|hk|mo)(-|$)/.test(language)
+  ) {
+    return 'zh-TW';
+  }
+
+  // 其他中文环境默认使用简体中文
+  return 'zh-CN';
+}
+
+// 初始化语言：优先使用用户之前保存的选择
+function getInitialLanguage() {
+  const savedLanguage = localStorage.getItem(LANG_KEY);
+
+  // 有有效的历史选择，就保留用户选择
+  if (
+    savedLanguage &&
+    Object.prototype.hasOwnProperty.call(SHORT, savedLanguage)
+  ) {
+    return savedLanguage;
+  }
+
+  // 第一次访问，根据浏览器语言自动选择
+  return detectBrowserLanguage();
+}
+
+let currentLang = getInitialLanguage();
 
 export function getLang() { return currentLang; }
 export function getShortLang() { return SHORT[currentLang] || 'zh'; }
@@ -91,6 +130,7 @@ const DICT = {
   'about.intro.title': L('项目简介', '專案簡介', 'Introduction'),
   'about.intro.text': L('一款纯本地运行的配置文本检查工具，可实时高亮并清除零宽字符、异常空白、全角标点等隐患。', '一款純本機執行的設定文字檢查工具，可即時高亮並清除零寬字元、異常空白、全形標點等隱患。', 'A fully local config-text checker that highlights and removes zero-width characters, unusual whitespace, fullwidth punctuation, and more.'),
   'about.version.title': L('版本更新', '版本更新', 'Version history'),
+  'about.v2.1': L('首次打开语言自适应', '首次開啟時自動偵測語言', 'Auto-detect language on first launch'),
   'about.v2.0': L('提供3语言切换', '提供3語言切換', '3-language switching'),
   'about.v1.2': L('新增关于按钮', '新增關於按鈕', 'Added About button'),
   'about.v1.1': L('安全性加固', '安全性強化', 'Security hardening'),

@@ -1,17 +1,33 @@
 [English](./README.md) | **简体中文**
 
-# 配置文本异常字符检查器 (Config Sanitizer)
+# 配置文本异常字符检查器（Config Sanitizer）
+### 找出那些导致配置文件出错的隐形字符
+
+你是否曾经从网站、AI 聊天工具或论坛复制了一段 Docker Compose 或 Nginx 配置，结果发现配置看起来完全正确，却莫名其妙无法正常运行？
+
+问题的罪魁祸首，可能就是那些肉眼无法察觉的 Unicode 隐形字符。
+
+Config Sanitizer 可以检测、高亮显示并清除零宽字符、不间断空格（NBSP）、字节顺序标记（BOM）、双向文本控制字符、非常规空白符以及其他可能破坏配置文本的隐藏字符。
+
+- **100% 浏览器本地处理**：所有检测与清洗均在本地完成。
+- **零数据上传**：无需后端，不调用任何外部 API。
+- **支持 Docker 自托管**：可自行部署，完全掌控数据。
+- **支持多种配置格式**：包括 YAML、JSON、TOML 和 CONF。
+
+---
+
+
 
 [![在线体验](https://img.shields.io/badge/在线体验-GitHub%20Pages-2ea44f?logo=githubpages)](https://deepspx.github.io/config-sanitizer/)
 [![Docker](https://img.shields.io/badge/Docker-Nginx%20Alpine-2496ED?logo=docker&logoColor=white)](#本地运行docker)
 [![隐私安全](https://img.shields.io/badge/隐私安全-100%25%20纯前端离线-blue)](#安全加固说明)
 [![License](https://img.shields.io/github/license/DeepSPX/config-sanitizer)](./LICENSE)
 
-一个纯前端、完全离线、面向自托管安全加固的配置文本异常字符检查与清理工具，用于发现并一键清除 YAML / TOML / JSON / CONF 等配置文件中肉眼难以察觉的「毒字符」。
+
 
 👉 **[点击直接在线体验（GitHub Pages）](https://deepspx.github.io/config-sanitizer/)** *（所有检测与清洗均在浏览器本地内存完成，不上传任何数据）*
 
-![界面预览](./docs/demo_zh.png)
+![界面预览](./docs/demo_zh.gif)
 
 ---
 
@@ -128,3 +144,5 @@ your.domain.com {
 ## 📄 开源协议
 
 本项目基于 [MIT License](./LICENSE) 开源。
+
+如果 Config Sanitizer 能帮你解决一些令人头疼的配置问题，欢迎给项目点一颗 ⭐ Star，支持这个开源项目继续发展！
