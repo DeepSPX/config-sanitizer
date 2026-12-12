@@ -2,11 +2,11 @@ services:
   config-sanitizer:
     build: .
     container_name: config-sanitizer
-    # 仅监听宿主机回环地址，由 Caddy 反代对外，避免直接暴露公网
+    # Bind to loopback only; use Caddy as the public reverse proxy
     ports:
       - "127.0.0.1:8088:8080"
     restart: unless-stopped
-    # 容器加固
+    # Container hardening
     read_only: true
     tmpfs:
       - /tmp:size=16m,mode=1777
